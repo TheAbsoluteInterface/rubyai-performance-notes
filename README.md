@@ -1,6 +1,8 @@
 # Ruby Notes · RubyAI Performance
 
-**Obsidian-class knowledge vault — 100% Rust, with a dithered ember pixel-art soul.**
+**A native Markdown notebook for Linux, written in Rust.**
+
+[Website & interactive demo](https://theabsoluteinterface.github.io/rubyai-performance-notes/) · [Download for Linux](https://github.com/TheAbsoluteInterface/rubyai-performance-notes/releases/latest) · [Agent API](docs/AGENT_API.md)
 
 Ruby Notes is a complete, local-first Markdown note-taking application: Markdown Live Preview, Reading view, wiki links, backlinks, graph, Canvas, daily notes, templates, search, file recovery, workspaces — plus an MCP server and CLI so AI agents share the same vault live with the desktop app.
 
@@ -43,6 +45,16 @@ Use **Open With → Ruby Notes** on a Markdown file. The nearest `.ruby-notes` o
 
 To remove the app and launchers, run `~/.local/bin/ruby-notes-uninstall`. It keeps notes, vault state and settings.
 
+### Fonts and themes
+
+Click **Aa** in the top bar or choose **Settings → Appearance**. Preview fonts, adjust the size from 11 to 26 px, or pick a color swatch. No restart or separate font installation is needed.
+
+- **[Monocraft](https://github.com/IdreesInc/Monocraft)** is the default note font, including in older vaults without a font preference. Choose Inter, Source Serif 4, JetBrains Mono or Silkscreen instead. **Reset Font** returns to Monocraft at 15 px.
+- **Dark:** Ember, Molten, Crimson, Tide, Orchid, Jade, Sakura. **Light:** Paper, Frost. You can also press **Ctrl+P** and type `Theme:`.
+- Choices are saved per vault. Changing appearance on the welcome screen sets defaults for new vaults. The font applies to note text in Live Preview, Source, Reading and Markdown canvas cards. Code styling and pixel headings keep their distinct faces.
+
+[Try the palettes](https://theabsoluteinterface.github.io/rubyai-performance-notes/#themes) · [Try the fonts](https://theabsoluteinterface.github.io/rubyai-performance-notes/#type)
+
 ### From source
 
 Use a current stable Rust toolchain, Linux build tools and `pkg-config`:
@@ -72,7 +84,7 @@ For development, `cargo run --locked -- example-vault --open Home.md` launches t
 | **Core plugins** | Toggleable built-ins mirroring Obsidian's core set: Files, Search, Quick switcher, Command palette, Graph, Backlinks, Outline, Tags, Bookmarks, Canvas, Daily notes, Templates, Properties, File recovery (snapshots), Workspaces, Random note, Word count, Hover preview (page preview), Outgoing links. |
 | **File recovery** | Every save snapshots the previous version to `.ruby-notes/snapshots/<hash>/`. Restore/delete from the File recovery modal. Deleting files moves them to `.ruby-notes/trash/`. |
 | **Agents** | `ruby-notes` CLI + `ruby-notes-mcp` MCP stdio server (`initialize`, `tools/list`, `tools/call`, `resources/list`, `resources/read`, `ping`). 24 tools: read/write/create/append/delete/move notes, search, backlinks, outgoing/unresolved links, tags, outline, vault_info, daily_note, templates, graph, snapshots, canvas tools. External edits appear in the open app in under a second via the filesystem watcher. |
-| **Look** | Pitch black / red / orange ember palette with three variants (**Ember**, **Molten**, **Crimson**), ordered Bayer dithering (2px pixel grain, heat bands, animated dithered flames), 60+ hand-drawn 8×8 pixel icons, 8×8 ruby icon as logo/app icon, Silkscreen pixel display font. |
+| **Look** | Nine palettes and five note fonts, with Monocraft as the default, ordered Bayer dithering (2px pixel grain, heat bands, animated dithered flames), 60+ hand-drawn 8×8 pixel icons, 8×8 ruby icon as logo/app icon, Silkscreen pixel display font. |
 
 ### Screenshots
 
@@ -190,7 +202,7 @@ VIEW: graph | local-graph | reading | daily | quick | palette | templates | work
 
 * **One store, three front ends.** The GUI drives the engine in-process; the CLI and MCP server open the same vault from disk. The GUI watches the vault with `notify`, reshapes the index and reloads open tabs on external changes (verified live with `ruby-notes-mcp`).
 * **Action-driven UI.** Every UI interaction emits an `Action`; one dispatcher in `app.rs` executes it. The same actions power menus, ribbon, shortcuts, modals and the command palette (70+ commands).
-* **Editor caching.** The Live Preview / Source layout job is shaped into an `egui::Galley` and cached by content hash, cursor line, theme signature, font size, wrap width and find matches, so typing and scrolling stay smooth.
+* **Editor caching.** The Live Preview / Source layout job is shaped into an `egui::Galley` and cached by content hash, cursor line, theme signature, font family and size, wrap width and find matches, so typing and scrolling stay smooth.
 * **Pure-Rust parsers and generators.** Markdown, dithering textures (Bayer matrix), pixel icons, force simulation, graph/Canvas, HTML export and the MCP protocol are all hand-written in this crate.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the zword→Ruby Notes mapping and module-by-module breakdown, and [docs/AGENT_API.md](docs/AGENT_API.md) for the MCP/CLI reference.
@@ -203,7 +215,7 @@ src/
   app.rs                 state, vault lifecycle, actions, shortcuts, watcher, screenshots
   app_ui.rs              menu bar, ribbon, sidebars, split panes, tabs, assets, welcome, status, toasts
   app_modals.rs          modals (quick switcher, palette, settings, snapshots, export, …) + commands
-  theme.rs               ember palettes, fonts, egui style
+  theme.rs               dark/light palettes, fonts, egui style
   dither.rs              Bayer dithering, procedural textures, 60+ 8×8 pixel icons
   widgets.rs             pixel buttons, toggles, section headers, cards, key hints
   vault.rs               vault scan/index, link resolution, backlinks, snapshots, trash, watcher
@@ -240,6 +252,6 @@ assets/                  ruby icon, OFL fonts + licences, generated icons
 ## Credits & licences
 
 * **Architecture**: translated from [zword](https://github.com/sai2fast/zword) (engine + CLI + MCP server + egui desktop client); the dense theme-token design idea and the “Binary Peek” attachment inspector are inspired by zword-gui.
-* **Fonts** (SIL Open Font License 1.1, licence texts in `assets/`): Silkscreen, Inter, JetBrains Mono NL.
+* **Fonts** (SIL Open Font License 1.1, licence texts in `assets/`): [Monocraft by Idrees Hassan](https://github.com/IdreesInc/Monocraft), Silkscreen, Source Serif 4, Inter, JetBrains Mono NL.
 * **Icon**: `Epic Ruby Symbol 8x8.png` from the app folder (and its nearest-neighbour scaled variants).
 * **Code**: MIT (see [LICENSE](LICENSE)).

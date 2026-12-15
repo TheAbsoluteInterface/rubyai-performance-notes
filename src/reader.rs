@@ -162,7 +162,7 @@ pub fn render_blocks(ui: &mut Ui, blocks: &[Block], ctx: &mut ReaderCtx, out: &m
 }
 
 fn body_size(ctx: &ReaderCtx) -> f32 {
-    ctx.settings.editor.font_size.clamp(12.0, 24.0)
+    ctx.settings.editor.font_size.clamp(11.0, 26.0)
 }
 
 fn render_block(ui: &mut Ui, block: &Block, ctx: &mut ReaderCtx, out: &mut ReaderOutput) {
@@ -398,7 +398,7 @@ fn flush_run(ui: &mut Ui, run: &mut Vec<Inline>, ctx: &mut ReaderCtx, out: &mut 
         return;
     }
     let width = ui.available_width().max(120.0);
-    let opts = BuildOpts::body(ctx.palette, body_size(ctx), width);
+    let opts = BuildOpts::body(ctx.palette, body_size(ctx), width, ctx.settings.editor.font);
     let built = markdown::build_job(run, &opts);
     render_job(ui, built, ctx, out);
     run.clear();
@@ -874,7 +874,7 @@ fn render_table(
                             .inner_margin(Margin::symmetric(10, 6))
                             .corner_radius(CornerRadius::ZERO)
                             .show(ui, |ui| {
-                                render_table_cell(ui, cell, true, size, p);
+                                render_table_cell(ui, cell, true, size, p, ctx.settings.editor.font);
                             });
                     }
                     ui.end_row();
@@ -886,7 +886,7 @@ fn render_table(
                                 .inner_margin(Margin::symmetric(10, 5))
                                 .corner_radius(CornerRadius::ZERO)
                                 .show(ui, |ui| {
-                                    render_table_cell(ui, cell, false, size, p);
+                                    render_table_cell(ui, cell, false, size, p, ctx.settings.editor.font);
                                 });
                         }
                         ui.end_row();
@@ -902,6 +902,7 @@ fn render_table_cell(
     header: bool,
     size: f32,
     p: &Palette,
+    face: theme::NoteFont,
 ) {
     let max_w = 280.0;
     let job = if header {
@@ -915,7 +916,7 @@ fn render_table_cell(
         );
         job
     } else {
-        let opts = BuildOpts::body(p, size, max_w);
+        let opts = BuildOpts::body(p, size, max_w, face);
         markdown::build_job(inlines, &opts).job
     };
     let galley = ui.fonts_mut(|f| f.layout_job(job));

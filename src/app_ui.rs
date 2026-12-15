@@ -226,7 +226,11 @@ impl RubyNotesApp {
                             .on_hover_text("Save all and quit (Ctrl+Q)").clicked() {
                             actions.push(Action::Quit);
                         }
-                        let text = format!("◆ {}", truncate(&vault_label, 26));
+                        if ui.add(egui::Button::new(egui::RichText::new("Aa").font(theme::bold(15.0)).color(p.gold)).frame(false))
+                            .on_hover_text("Fonts, text size and colors").clicked() {
+                            actions.push(Action::OpenSettingsSection("appearance".to_owned()));
+                        }
+                        let text = format!("◆ {}", truncate(&vault_label, 22));
                         if ui
                             .add(egui::Button::new(widgets::pixel_if(11.0, p.gold, &text)).frame(false))
                             .on_hover_text("Switch vault")

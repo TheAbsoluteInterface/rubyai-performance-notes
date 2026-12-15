@@ -97,7 +97,7 @@ Every interaction is expressed as an `Action` (≈120 variants):
   (via `markdown::highlight_code`), inline emphasis/code/wiki-links/tags/math,
   and overlaying find matches. `build_source_job` is monospace + find overlays.
   Results are shaped once into `Arc<Galley>` and cached (`EditorCache` keyed by
-  content hash, cursor line, palette signature, font size, mode, wrap width,
+  content hash, cursor line, palette signature, font family and size, mode, wrap width,
   pixels-per-point, find state).
 * Line numbers, active row highlight and dithered gutter rule are painted from
   the output galley rows.
@@ -154,11 +154,11 @@ Every interaction is expressed as an `Action` (≈120 variants):
 
 ## 4. Theming and pixel art
 
-* `theme.rs`: three palettes (`EMBER`, `MOLTEN`, `CRIMSON`) with semantic tokens
+* `theme.rs`: seven dark and two light palettes with semantic tokens
   (`bg`, `panel`, `panel_hi`, `ember`, `flame`, `gold`, `crimson`, `blood`,
   `text*`, `border*`, `selection`, `code_bg`), fonts (Silkscreen pixel families,
-  Inter for body/semibold, JetBrains Mono for code), and a complete egui style
-  (square corners, zero shadows, tight spacing, dark-only visuals).
+  Monocraft for note text by default, Inter for the interface, JetBrains Mono for code), and a complete egui style
+  (square corners, zero shadows, tight spacing, dark and light visuals).
 * `dither.rs`: 4×4 Bayer thresholds; procedural textures rebuilt when theme /
   dither % / animations change — pixel grain tile, dithered heat band, 10-frame
   animated flame, 8×8 ruby logo (nearest-neighbour); `paint_heat_bar`,

@@ -1214,7 +1214,7 @@ impl RubyNotesApp {
                 ui.vertical(|ui| {
                     ui.set_width(590.0);
                     ScrollArea::vertical()
-                        .id_salt("ruby-settings-scroll")
+                        .id_salt(("ruby-settings-scroll", &self.settings_section))
                         .max_height(470.0)
                         .auto_shrink([false, false])
                         .show(ui, |ui| {
@@ -1315,27 +1315,7 @@ impl RubyNotesApp {
                                     changed |= s_toggle(ui, &p, "Confirm before deleting", "Ask before moving a file or folder to the trash.", &mut s.files.confirm_delete);
                                 }
                                 "appearance" => {
-                                    settings_heading(ui, &p, "EMBER THEME");
-                                    ui.horizontal(|ui| {
-                                        for kind in ThemeKind::ALL {
-                                            let pal = kind.palette();
-                                            let active = s.appearance.theme == kind;
-                                            let (rect, resp) = ui.allocate_exact_size(vec2(150.0, 58.0), Sense::click());
-                                            ui.painter().rect_filled(rect, CornerRadius::ZERO, pal.bg);
-                                            // swatch strip
-                                            for (i, col) in [pal.blood, pal.crimson, pal.ember, pal.flame, pal.gold].iter().enumerate() {
-                                                ui.painter().rect_filled(Rect::from_min_size(pos2(rect.left() + 8.0 + i as f32 * 12.0, rect.top() + 8.0), vec2(10.0, 10.0)), CornerRadius::ZERO, *col);
-                                            }
-                                            ui.painter().text(pos2(rect.left() + 8.0, rect.top() + 28.0), Align2::LEFT_TOP, kind.label().to_uppercase(), theme::pixel(11.0), pal.gold);
-                                            ui.painter().rect_stroke(rect, CornerRadius::ZERO, Stroke::new(if active { 2.0 } else { 1.0 }, if active { p.gold } else if resp.hovered() { p.border_hot } else { p.border }), StrokeKind::Inside);
-                                            if resp.clicked() && !active {
-                                                s.appearance.theme = kind;
-                                                changed = true;
-                                            }
-                                        }
-                                    });
-                                    hint_row(ui, &p, "Ember, Molten and Crimson all keep the black / red / orange pixel-art palette.");
-                                    ui.add_space(8.0);
+                                    changed |= appearance_picker(ui, &p, s);
                                     settings_heading(ui, &p, "DITHERING & MOTION");
                                     {
                                         let mut v = s.appearance.dither as u64;
@@ -1465,7 +1445,7 @@ impl RubyNotesApp {
                 }
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     ui.add(egui::Label::new(widgets::mono(
-                        "changes apply immediately and are saved to .ruby-notes/config.json",
+                        if self.vault.is_some() { "Changes apply immediately to this vault" } else { "Appearance applies to the welcome screen and new vaults" },
                         10.5,
                         p.text_faint,
                     )));
@@ -1475,8 +1455,7 @@ impl RubyNotesApp {
         if changed {
             self.settings_dirty = true;
         }
-        let _ = close;
-        !should_close
+        !close && !should_close
     }
 
     // -----------------------------------------------------------------------
@@ -1575,9 +1554,10 @@ impl RubyNotesApp {
         push("Export current note to HTML…", "Vault", "", Action::ExportCurrentHtml, has_note);
         push("Export whole vault to HTML…", "Vault", "", Action::ExportVaultHtml, has_vault);
 
-        push("Theme: Ember", "Appearance", "", Action::SetTheme(ThemeKind::Ember), true);
-        push("Theme: Molten", "Appearance", "", Action::SetTheme(ThemeKind::Molten), true);
-        push("Theme: Crimson", "Appearance", "", Action::SetTheme(ThemeKind::Crimson), true);
+        push("Fonts, size and colors", "Appearance", "", Action::OpenSettingsSection("appearance".into()), true);
+        for kind in ThemeKind::ALL {
+            push(&format!("Theme: {}", kind.label()), "Appearance", "", Action::SetTheme(kind), true);
+        }
 
         for (id, name, _) in CORE_PLUGINS {
             let on = self.settings.plugin_enabled(id);
@@ -1593,3 +1573,62 @@ impl RubyNotesApp {
     }
 }
 
+
+fn appearance_picker(ui: &mut Ui, p: &theme::Palette, s: &mut crate::settings::Settings) -> bool {
+    let mut changed = false;
+    settings_heading(ui, p, "NOTE FONT");
+    ui.horizontal(|ui| {
+        egui::ComboBox::from_id_salt("note-font")
+            .width(180.0)
+            .selected_text(widgets::body(s.editor.font.label(), 14.0, p.text))
+            .show_ui(ui, |ui| {
+                for face in theme::NoteFont::ALL {
+                    let label = egui::RichText::new(face.label()).font(face.font(14.0, false));
+                    changed |= ui.selectable_value(&mut s.editor.font, face, label).changed();
+                }
+            });
+        ui.add_space(4.0);
+        changed |= ui.add(egui::Slider::new(&mut s.editor.font_size, 11.0..=26.0)
+            .step_by(0.5).suffix(" px")).changed();
+        if widgets::button(ui, p, "RESET FONT", false).clicked() {
+            s.editor.font = theme::NoteFont::default();
+            s.editor.font_size = crate::settings::EditorSettings::default().font_size;
+            changed = true;
+        }
+    });
+    ui.add_space(4.0);
+    let (preview, _) = ui.allocate_exact_size(vec2(ui.available_width(), 48.0), Sense::hover());
+    ui.painter().rect_filled(preview, 0.0, p.bg);
+    ui.painter().text(preview.center(), Align2::CENTER_CENTER, "Aa  The quick brown fox.  0123",
+        s.editor.font.font(s.editor.font_size, false), p.text);
+    ui.add_space(6.0);
+    settings_heading(ui, p, "COLOR SCHEME");
+    for row in ThemeKind::ALL.chunks(3) {
+        ui.horizontal(|ui| {
+            let width = ((ui.available_width() - 2.0 * ui.spacing().item_spacing.x) / 3.0).floor();
+            for &kind in row {
+                let pal = kind.palette();
+                let active = s.appearance.theme == kind;
+                let (rect, response) = ui.allocate_exact_size(vec2(width, 45.0), Sense::click());
+                let painter = ui.painter();
+                painter.rect_filled(rect, 0.0, pal.bg);
+                for (i, col) in [pal.blood, pal.crimson, pal.ember, pal.flame, pal.gold].iter().enumerate() {
+                    let start = rect.min + vec2(9.0 + 13.0 * i as f32, 7.0);
+                    painter.rect_filled(Rect::from_min_size(start, vec2(11.0, 9.0)), 0.0, *col);
+                }
+                painter.text(rect.min + vec2(9.0, 22.0), Align2::LEFT_TOP, kind.label(), theme::pixel(11.0), pal.gold);
+                let border = if active { pal.ember } else if response.hovered() { p.gold } else { p.border };
+                painter.rect_stroke(rect, 0.0, Stroke::new(if active { 2.0 } else { 1.0 }, border), StrokeKind::Inside);
+                if active {
+                    painter.text(rect.right_center() - vec2(10.0, 0.0), Align2::RIGHT_CENTER, "ON", theme::pixel(10.0), pal.text);
+                }
+                if response.on_hover_text(kind.label()).clicked() && !active {
+                    s.appearance.theme = kind;
+                    changed = true;
+                }
+            }
+        });
+    }
+    ui.add_space(6.0);
+    changed
+}

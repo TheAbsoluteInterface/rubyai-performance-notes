@@ -1,6 +1,6 @@
-Fonts bundled into zword-gui (loaded with include_bytes! in src/theme/fonts.rs)
+Fonts bundled into Ruby Notes (loaded with include_bytes! in src/theme.rs)
 
-Both families are licensed under the SIL Open Font License, Version 1.1.
+All families are licensed under the SIL Open Font License, Version 1.1.
 The licence texts are kept next to the files and must ship with them.
 
 Inter 4.1
@@ -15,7 +15,7 @@ Inter 4.1
 JetBrains Mono 2.304
   Files:   JetBrainsMonoNL-Regular.ttf, JetBrainsMonoNL-Bold.ttf (from fonts/ttf/ in the
            archive; the NL faces have no coding ligatures, so `==`, `!=` and
-           `->` show as typed, as a disassembler must)
+           `->` show as typed, as code should be)
   Licence: JetBrainsMono-OFL.txt (the archive's OFL.txt)
   Source:  https://github.com/JetBrains/JetBrainsMono/releases/tag/v2.304
   Archive: https://github.com/JetBrains/JetBrainsMono/releases/download/v2.304/JetBrainsMono-2.304.zip
@@ -30,4 +30,20 @@ File checksums (sha256)
   0198e841824025f8876e5c297f0b9b497ee8d6eb9969710a3328e1303f996ec3  JetBrainsMonoNL-Bold.ttf
 
 The files are unmodified. egui's own emoji fonts stay as the fallback for
-symbols the two families lack.
+symbols the fonts lack.
+
+Monocraft 4.2.1 by Idrees Hassan (default note font)
+  Files: Monocraft.ttf, Monocraft-Bold.ttf (weights/), unmodified
+  Licence: Monocraft-OFL.txt
+  Source: https://github.com/IdreesInc/Monocraft/releases/tag/v4.2.1
+  Monocraft-ttf.zip SHA-256: 897faffbef8cc27fadd0d5aa51872ab5f908e22a89bb8fa5b191366025d503e0
+
+Source Serif 4 by Adobe
+  Files: SourceSerif4-Regular.ttf, SourceSerif4-Bold.ttf, unmodified
+  Licence: SourceSerif4-OFL.txt
+  Source: https://github.com/adobe-fonts/source-serif/tree/80d3f8894c09c937bebfa9011247d2e1c79fd6f4/TTF
+
+Silkscreen by Jason Kottke
+  Files: Silkscreen-Regular.ttf, Silkscreen-Bold.ttf
+  Licence: Silkscreen-OFL.txt
+  Source: https://github.com/google/fonts/tree/main/ofl/silkscreen

@@ -8,3 +8,6 @@ example-vault/ruby-export
 .ruby-notes/
 .env
 .env.*
+
+# Website fonts are staged from assets by Pages.
+/site/fonts/

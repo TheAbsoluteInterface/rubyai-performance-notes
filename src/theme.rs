@@ -26,7 +26,48 @@ const INTER_SEMIBOLD: &[u8] = include_bytes!("../assets/Inter-SemiBold.ttf");
 const JETBRAINS_REGULAR: &[u8] = include_bytes!("../assets/JetBrainsMonoNL-Regular.ttf");
 const JETBRAINS_BOLD: &[u8] = include_bytes!("../assets/JetBrainsMonoNL-Bold.ttf");
 
-/// The three ember variants. All keep the black / red / orange family.
+/// Fonts for note prose. Interface labels and code retain their own faces.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum NoteFont {
+    #[default]
+    Monocraft,
+    Inter,
+    SourceSerif,
+    JetBrainsMono,
+    Silkscreen,
+}
+
+impl NoteFont {
+    pub const ALL: [Self; 5] = [Self::Monocraft, Self::Inter, Self::SourceSerif, Self::JetBrainsMono, Self::Silkscreen];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Monocraft => "Monocraft",
+            Self::Inter => "Inter",
+            Self::SourceSerif => "Source Serif 4",
+            Self::JetBrainsMono => "JetBrains Mono",
+            Self::Silkscreen => "Silkscreen",
+        }
+    }
+
+    pub fn font(self, size: f32, strong: bool) -> FontId {
+        let family = match (self, strong) {
+            (Self::Monocraft, false) => "Monocraft",
+            (Self::Monocraft, true) => "Monocraft-Bold",
+            (Self::SourceSerif, false) => "SourceSerif4-Regular",
+            (Self::SourceSerif, true) => "SourceSerif4-Bold",
+            (Self::Inter, false) => return body(size),
+            (Self::Inter, true) => return bold(size),
+            (Self::JetBrainsMono, false) => return mono(size),
+            (Self::JetBrainsMono, true) => return mono_bold(size),
+            (Self::Silkscreen, false) => return pixel(size),
+            (Self::Silkscreen, true) => return pixel_bold(size),
+        };
+        FontId::new(size, FontFamily::Name(family.into()))
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "snake_case")]
 pub enum ThemeKind {
@@ -34,24 +75,42 @@ pub enum ThemeKind {
     Ember,
     Molten,
     Crimson,
+    Tide,
+    Orchid,
+    Jade,
+    Sakura,
+    Paper,
+    Frost,
 }
 
 impl ThemeKind {
-    pub const ALL: [ThemeKind; 3] = [ThemeKind::Ember, ThemeKind::Molten, ThemeKind::Crimson];
+    pub const ALL: [Self; 9] = [
+        Self::Ember,
+        Self::Molten,
+        Self::Crimson,
+        Self::Tide,
+        Self::Orchid,
+        Self::Jade,
+        Self::Sakura,
+        Self::Paper,
+        Self::Frost,
+    ];
 
     pub fn label(self) -> &'static str {
-        match self {
-            ThemeKind::Ember => "Ember",
-            ThemeKind::Molten => "Molten",
-            ThemeKind::Crimson => "Crimson",
-        }
+        self.palette().name
     }
 
     pub fn palette(self) -> &'static Palette {
         match self {
-            ThemeKind::Ember => &EMBER,
-            ThemeKind::Molten => &MOLTEN,
-            ThemeKind::Crimson => &CRIMSON,
+            Self::Ember => &EMBER,
+            Self::Molten => &MOLTEN,
+            Self::Crimson => &CRIMSON,
+            Self::Tide => &TIDE,
+            Self::Orchid => &ORCHID,
+            Self::Jade => &JADE,
+            Self::Sakura => &SAKURA,
+            Self::Paper => &PAPER,
+            Self::Frost => &FROST,
         }
     }
 }
@@ -153,6 +212,148 @@ pub const CRIMSON: Palette = Palette {
     active_bg: Color32::from_rgb(0x86, 0x18, 0x16),
 };
 
+const fn rgb(hex: u32) -> Color32 {
+    Color32::from_rgb((hex >> 16) as u8, (hex >> 8) as u8, hex as u8)
+}
+
+pub const TIDE: Palette = Palette {
+    name: "Tide",
+    bg: rgb(0x040d1b),
+    bg_grain: rgb(0x112942),
+    panel_lo: rgb(0x061324),
+    panel: rgb(0x09182d),
+    panel_hi: rgb(0x122944),
+    header: rgb(0x0a1f39),
+    ember: rgb(0x4da9ff),
+    flame: rgb(0x65d7ff),
+    gold: rgb(0xb0eeff),
+    crimson: rgb(0xff7086),
+    blood: rgb(0x123f7c),
+    text: rgb(0xe5f3ff),
+    text_dim: rgb(0xa4c3df),
+    text_faint: rgb(0x749abf),
+    border: rgb(0x234568),
+    border_hot: rgb(0x53cfff),
+    selection: rgb(0x153f67),
+    code_bg: rgb(0x0b213c),
+    active_bg: rgb(0x195181),
+};
+
+pub const ORCHID: Palette = Palette {
+    name: "Orchid",
+    bg: rgb(0x10091c),
+    bg_grain: rgb(0x321841),
+    panel_lo: rgb(0x150b22),
+    panel: rgb(0x190f29),
+    panel_hi: rgb(0x29183f),
+    header: rgb(0x201231),
+    ember: rgb(0xb489ff),
+    flame: rgb(0xd49eff),
+    gold: rgb(0xfac6ff),
+    crimson: rgb(0xff698e),
+    blood: rgb(0x512583),
+    text: rgb(0xf4eaff),
+    text_dim: rgb(0xcbb2e7),
+    text_faint: rgb(0x9d7ec0),
+    border: rgb(0x432863),
+    border_hot: rgb(0xc492ff),
+    selection: rgb(0x483169),
+    code_bg: rgb(0x231537),
+    active_bg: rgb(0x55357c),
+};
+
+pub const JADE: Palette = Palette {
+    name: "Jade",
+    bg: rgb(0x031512),
+    bg_grain: rgb(0x103830),
+    panel_lo: rgb(0x051b17),
+    panel: rgb(0x081f1c),
+    panel_hi: rgb(0x0d332d),
+    header: rgb(0x092922),
+    ember: rgb(0x40e2a3),
+    flame: rgb(0x74f5c4),
+    gold: rgb(0xd4faa3),
+    crimson: rgb(0xff8474),
+    blood: rgb(0x096148),
+    text: rgb(0xe2fff3),
+    text_dim: rgb(0xa1d5c1),
+    text_faint: rgb(0x6fa698),
+    border: rgb(0x1b5145),
+    border_hot: rgb(0x69e9bb),
+    selection: rgb(0x164f41),
+    code_bg: rgb(0x0d2c27),
+    active_bg: rgb(0x115a48),
+};
+
+pub const SAKURA: Palette = Palette {
+    name: "Sakura",
+    bg: rgb(0x1a0a14),
+    bg_grain: rgb(0x402034),
+    panel_lo: rgb(0x210e19),
+    panel: rgb(0x28101e),
+    panel_hi: rgb(0x3b1c31),
+    header: rgb(0x2c1323),
+    ember: rgb(0xff76ae),
+    flame: rgb(0xffa3c9),
+    gold: rgb(0xffd3a8),
+    crimson: rgb(0xff637a),
+    blood: rgb(0x762750),
+    text: rgb(0xffeaf4),
+    text_dim: rgb(0xe8b2cb),
+    text_faint: rgb(0xbd829d),
+    border: rgb(0x60334b),
+    border_hot: rgb(0xff8ab7),
+    selection: rgb(0x672542),
+    code_bg: rgb(0x36182b),
+    active_bg: rgb(0x7a3258),
+};
+
+pub const PAPER: Palette = Palette {
+    name: "Paper",
+    bg: rgb(0xfff9ed),
+    bg_grain: rgb(0xeee4cd),
+    panel_lo: rgb(0xf9f1dc),
+    panel: rgb(0xf8efd9),
+    panel_hi: rgb(0xf2e4ca),
+    header: rgb(0xf6e9cd),
+    ember: rgb(0xa53b13),
+    flame: rgb(0x97400b),
+    gold: rgb(0x773114),
+    crimson: rgb(0xb42d24),
+    blood: rgb(0xe4aa83),
+    text: rgb(0x32231a),
+    text_dim: rgb(0x634937),
+    text_faint: rgb(0x805f49),
+    border: rgb(0xd3b898),
+    border_hot: rgb(0xa64114),
+    selection: rgb(0xf5d6ae),
+    code_bg: rgb(0xf6ead4),
+    active_bg: rgb(0xeec397),
+};
+
+pub const FROST: Palette = Palette {
+    name: "Frost",
+    bg: rgb(0xf6fbff),
+    bg_grain: rgb(0xdeeaf6),
+    panel_lo: rgb(0xedf5fc),
+    panel: rgb(0xeaf3fb),
+    panel_hi: rgb(0xdceafa),
+    header: rgb(0xe3edfa),
+    ember: rgb(0x1756b9),
+    flame: rgb(0x005c91),
+    gold: rgb(0x193d79),
+    crimson: rgb(0xb82851),
+    blood: rgb(0xa1bee7),
+    text: rgb(0x132545),
+    text_dim: rgb(0x354e73),
+    text_faint: rgb(0x536b89),
+    border: rgb(0xb9cee3),
+    border_hot: rgb(0x205cbb),
+    selection: rgb(0xc6ddfa),
+    code_bg: rgb(0xe1eefb),
+    active_bg: rgb(0xb8d3f6),
+};
+
 // ---------------------------------------------------------------------------
 // Fonts
 // ---------------------------------------------------------------------------
@@ -217,6 +418,15 @@ pub fn install_fonts(ctx: &Context) {
         .cloned()
         .unwrap_or_default();
 
+    for (name, bytes) in [
+        ("Monocraft", &include_bytes!("../assets/Monocraft.ttf")[..]),
+        ("Monocraft-Bold", &include_bytes!("../assets/Monocraft-Bold.ttf")[..]),
+        ("SourceSerif4-Regular", &include_bytes!("../assets/SourceSerif4-Regular.ttf")[..]),
+        ("SourceSerif4-Bold", &include_bytes!("../assets/SourceSerif4-Bold.ttf")[..]),
+    ] {
+        defs.font_data.insert(name.into(), Arc::new(FontData::from_static(bytes)));
+        defs.families.insert(FontFamily::Name(name.into()), family_with(&[name, "Inter-Regular"], &proportional));
+    }
     defs.families.insert(
         FontFamily::Proportional,
         family_with(&["Inter-Regular"], &proportional),
@@ -268,7 +478,7 @@ fn widget_visual(
 }
 
 pub fn visuals(p: &Palette) -> Visuals {
-    let mut v = Visuals::dark();
+    let mut v = if p.bg.r() > 128 { Visuals::light() } else { Visuals::dark() };
 
     v.override_text_color = None;
     v.weak_text_color = Some(p.text_dim);
@@ -332,7 +542,7 @@ pub fn visuals(p: &Palette) -> Visuals {
 }
 
 pub fn apply_style(ctx: &Context, p: &Palette, animations: bool) {
-    ctx.set_theme(egui::ThemePreference::Dark);
+    ctx.set_theme(if p.bg.r() > 128 { egui::ThemePreference::Light } else { egui::ThemePreference::Dark });
     ctx.all_styles_mut(|style| apply(style, p, animations));
 }
 

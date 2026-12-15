@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en" data-theme="ember">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ruby Notes — Local Markdown for Linux</title>
+    <meta
+      name="description"
+      content="Write in Monocraft, link Markdown notes, and map ideas in a graph or canvas. A native Rust notebook for Linux. Try nine color schemes and five fonts."
+    />
+    <link
+      rel="canonical"
+      href="https://theabsoluteinterface.github.io/rubyai-performance-notes/"
+    />
+    <meta name="theme-color" content="#100b09" />
+    <meta property="og:title" content="Ruby Notes · RubyAI Performance" />
+    <meta
+      property="og:description"
+      content="A local Markdown notebook for Linux. Nine palettes. Five typefaces. Your own files."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:url"
+      content="https://theabsoluteinterface.github.io/rubyai-performance-notes/"
+    />
+    <meta
+      property="og:image"
+      content="https://theabsoluteinterface.github.io/rubyai-performance-notes/media/ember.webp"
+    />
+    <link rel="icon" href="media/ruby.png" />
+    <link
+      rel="preload"
+      as="font"
+      href="fonts/Monocraft.ttf"
+      type="font/ttf"
+      crossorigin
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header id="top">
+      <div class="shell bar">
+        <a class="brand" href="#top"
+          ><img src="media/ruby.png" alt="" width="30" height="30" /> Ruby
+          Notes</a
+        >
+        <nav aria-label="Site">
+          <a href="#themes">Themes</a><a href="#type">Fonts</a
+          ><a href="#workspace">Workspace</a><a href="#install">Install</a>
+        </nav>
+        <a
+          class="github"
+          href="https://github.com/TheAbsoluteInterface/rubyai-performance-notes"
+          >GitHub <span aria-hidden="true">↗</span></a
+        >
+      </div>
+    </header>
+    <main id="main">
+      <section class="hero" aria-labelledby="title">
+        <canvas aria-hidden="true" id="sky"></canvas>
+        <div class="shell intro">
+          <p class="tag"><i></i> RubyAI Performance <span>/</span> v0.2.0</p>
+          <h1 id="title">Ruby <em>Notes</em></h1>
+          <p class="lead">
+            A native Markdown notebook for Linux. <br />Write, link and map your
+            ideas in a folder you own.
+          </p>
+          <div class="actions">
+            <a
+              class="primary"
+              href="https://github.com/TheAbsoluteInterface/rubyai-performance-notes/releases/latest/download/Ruby-Notes-Linux-x86_64.run"
+              ><svg aria-hidden="true" viewBox="0 0 20 20">
+                <path d="M10 1v12m-5-5 5 5 5-5M2 14v4h16v-4" /></svg
+              >Download for Linux</a
+            >
+            <a class="outline" href="#install"
+              >Install guide <span aria-hidden="true">↓</span></a
+            >
+          </div>
+          <p class="meta">
+            x86-64 &nbsp;·&nbsp; Open source &nbsp;·&nbsp; No account required
+          </p>
+        </div>
+      </section>
+      <section class="shell demo" id="themes" aria-label="Color scheme preview">
+        <div class="frame">
+          <div class="toolbar">
+            <h2>Theme <span id="selection" aria-live="polite">Ember</span></h2>
+            <div
+              id="swatches"
+              role="group"
+              aria-label="Preview a color scheme"
+            ></div>
+            <a
+              id="expand"
+              href="media/ember.webp"
+              target="_blank"
+              rel="noopener"
+              >Full size ↗</a
+            >
+          </div>
+          <img
+            id="screen"
+            width="1440"
+            height="900"
+            fetchpriority="high"
+            src="media/ember.webp"
+            alt="Ruby Notes editing an astronomy journal in the Ember theme"
+          />
+        </div>
+        <p class="caption">
+          Choose a swatch to preview the app. In Ruby Notes, click
+          <kbd>Aa</kbd> to change your theme.
+        </p>
+      </section>
+      <section class="band" id="type">
+        <div class="shell split">
+          <div>
+            <p class="tag">01 / Typography</p>
+            <h2>Try the type.</h2>
+            <p>
+              Monocraft is the default. Prefer a serif or a clean sans? Try a
+              different face and size here, then set them from
+              <strong>Aa</strong> in the app.
+            </p>
+            <p class="small">
+              Your sample stays in this tab. Nothing is uploaded or saved.
+            </p>
+          </div>
+          <div class="specimen frame">
+            <div class="controls">
+              <label
+                ><span>Font</span
+                ><select id="face">
+                  <option>Monocraft</option>
+                  <option>Inter</option>
+                  <option>Source Serif 4</option>
+                  <option>JetBrains Mono</option>
+                  <option>Silkscreen</option>
+                </select></label
+              >
+              <label
+                ><span
+                  >Size <output id="size-label" for="size">18 px</output></span
+                ><input
+                  id="size"
+                  type="range"
+                  min="11"
+                  max="26"
+                  step="0.5"
+                  value="18"
+              /></label>
+            </div>
+            <textarea
+              id="sample"
+              aria-label="Type your own sample here"
+              rows="5"
+              spellcheck="false"
+            >
+The longer we look, the more the dark fills in.&#10;&#10;20:15 — First clear view of the rings of Saturn.</textarea
+            >
+            <div class="footline">
+              <span>Editable sample</span
+              ><button id="reset" type="button">Reset</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="band" id="workspace">
+        <div class="shell">
+          <p class="tag">02 / Workspace</p>
+          <h2>One folder, many views.</h2>
+          <div class="views">
+            <div
+              class="choices"
+              role="group"
+              aria-label="Explore workspace screenshots"
+            >
+              <button type="button" data-view="reading" aria-pressed="true">
+                <b>Reading</b
+                ><span
+                  >Switch from Markdown to a clean page with Ctrl+E. Follow
+                  links and check off tasks.</span
+                >
+              </button>
+              <button type="button" data-view="graph" aria-pressed="false">
+                <b>Graph</b
+                ><span
+                  >See how your notes connect. Follow a single idea or zoom out
+                  to the whole vault.</span
+                >
+              </button>
+              <button type="button" data-view="canvas" aria-pressed="false">
+                <b>Canvas</b
+                ><span
+                  >Arrange notes, links and images on a board. Draw connections
+                  between cards.</span
+                >
+              </button>
+              <button type="button" data-view="appearance" aria-pressed="false">
+                <b>Appearance</b
+                ><span
+                  >Pick any of nine palettes and five fonts. Each vault
+                  remembers its own look.</span
+                >
+              </button>
+            </div>
+            <a
+              class="frame"
+              id="view-link"
+              href="media/reading.webp"
+              target="_blank"
+              rel="noopener"
+              ><img
+                loading="lazy"
+                width="1440"
+                height="900"
+                id="view"
+                src="media/reading.webp"
+                alt="A field journal in Reading view"
+            /></a>
+          </div>
+          <div class="facts">
+            <div>
+              <h3>Plain files</h3>
+              <p>
+                Open an existing folder or start a new one. Your notes are
+                ordinary Markdown files, readable in other editors.
+              </p>
+            </div>
+            <div>
+              <h3>Local history</h3>
+              <p>
+                Recover an earlier draft from snapshots. Deleted notes go to a
+                trash folder inside your vault.
+              </p>
+            </div>
+            <div>
+              <h3>CLI + MCP</h3>
+              <p>
+                Search from a terminal or connect an agent to the same folder.
+                The desktop watches for edits.
+                <a
+                  href="https://github.com/TheAbsoluteInterface/rubyai-performance-notes/blob/main/docs/AGENT_API.md"
+                  >API guide ↗</a
+                >
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="band" id="install">
+        <div class="shell split">
+          <div>
+            <p class="tag">03 / Install</p>
+            <h2>Start writing.</h2>
+            <p>
+              Linux x86-64 · X11 or Wayland · OpenGL · glibc 2.35 or newer. The
+              installer works offline, without Rust or sudo.
+            </p>
+            <a
+              class="textlink"
+              href="https://github.com/TheAbsoluteInterface/rubyai-performance-notes/releases/latest"
+              >Releases &amp; SHA-256 checksums ↗</a
+            >
+          </div>
+          <ol class="steps">
+            <li>
+              <a
+                href="https://github.com/TheAbsoluteInterface/rubyai-performance-notes/releases/latest/download/Ruby-Notes-Linux-x86_64.run"
+                >Download the Linux installer ↓</a
+              >
+            </li>
+            <li>
+              Open a terminal in the download folder and run:
+              <div class="command">
+                <code id="cmd">bash Ruby-Notes-Linux-x86_64.run</code
+                ><button id="copy" type="button" aria-live="polite">
+                  Copy
+                </button>
+              </div>
+            </li>
+            <li>
+              Open <strong>Ruby Notes</strong> from your desktop or app menu.
+              Choose <strong>Start Taking Notes</strong> or open a folder.
+            </li>
+          </ol>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="shell bar">
+        <a class="brand" href="#top"
+          ><img src="media/ruby.png" width="24" height="24" alt="" /> Ruby
+          Notes</a
+        >
+        <a
+          href="https://github.com/TheAbsoluteInterface/rubyai-performance-notes/blob/main/LICENSE"
+          >MIT license</a
+        >
+        <a href="https://github.com/IdreesInc/Monocraft"
+          >Monocraft by Idrees Hassan</a
+        >
+        <a href="https://theabsoluteinterface.github.io/rubyai-synchrony/"
+          >RubyAI Synchrony ↗</a
+        >
+      </div>
+    </footer>
+  </body>
+</html>

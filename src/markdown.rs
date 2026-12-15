@@ -1554,7 +1554,7 @@ pub struct BuiltJob {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FontChoice {
-    Text,
+    Text(theme::NoteFont),
     Heading(u8),
     Mono,
 }
@@ -1570,12 +1570,12 @@ pub struct BuildOpts<'a> {
 }
 
 impl<'a> BuildOpts<'a> {
-    pub fn body(palette: &'a Palette, size: f32, max_width: f32) -> Self {
+    pub fn body(palette: &'a Palette, size: f32, max_width: f32, face: theme::NoteFont) -> Self {
         Self {
             palette,
             size,
             color: palette.text,
-            font: FontChoice::Text,
+            font: FontChoice::Text(face),
             max_width,
             link_underlines: true,
         }
@@ -1629,13 +1629,7 @@ fn make_format(state: State, opts: &BuildOpts, color: Color32, background: Color
                     theme::mono(opts.size)
                 }
             }
-            FontChoice::Text => {
-                if state.bold {
-                    theme::bold(opts.size)
-                } else {
-                    theme::body(opts.size)
-                }
-            }
+            FontChoice::Text(face) => face.font(opts.size, state.bold),
         }
     };
     let mut fmt = TextFormat::simple(font_id, color);

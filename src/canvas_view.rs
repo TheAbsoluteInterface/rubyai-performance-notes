@@ -223,7 +223,7 @@ fn append_plain(dst: &mut LayoutJob, text: &str, font: FontId, color: Color32, b
     dst.append(text, 0.0, fmt);
 }
 
-fn canvas_text_galley(ui: &Ui, text: &str, max_width: f32, p: &Palette, zoom: f32) -> Arc<Galley> {
+fn canvas_text_galley(ui: &Ui, text: &str, max_width: f32, p: &Palette, zoom: f32, face: theme::NoteFont) -> Arc<Galley> {
     let scale = zoom.clamp(0.7, 1.35);
     let width = max_width.max(60.0);
     let doc = markdown::parse(text);
@@ -245,7 +245,7 @@ fn canvas_text_galley(ui: &Ui, text: &str, max_width: f32, p: &Palette, zoom: f3
                 append_job(job, built.job);
             }
             Block::Paragraph { inlines, .. } => {
-                let opts = BuildOpts::body(p, body_size, width);
+                let opts = BuildOpts::body(p, body_size, width, face);
                 let built = markdown::build_job(inlines, &opts);
                 append_job(job, built.job);
             }
@@ -261,7 +261,7 @@ fn canvas_text_galley(ui: &Ui, text: &str, max_width: f32, p: &Palette, zoom: f3
             Block::Quote { blocks, .. } | Block::Callout { blocks, .. } => {
                 for b in blocks.iter().take(3) {
                     if let Block::Paragraph { inlines, .. } = b {
-                        let mut opts = BuildOpts::body(p, body_size, width);
+                        let mut opts = BuildOpts::body(p, body_size, width, face);
                         opts.color = p.text_dim;
                         append_job(job, markdown::build_job(inlines, &opts).job);
                         append_plain(job, "\n", theme::body(4.0), p.text, Color32::TRANSPARENT);
@@ -279,7 +279,7 @@ fn canvas_text_galley(ui: &Ui, text: &str, max_width: f32, p: &Palette, zoom: f3
                     );
                     for b in &item.blocks {
                         if let Block::Paragraph { inlines, .. } = b {
-                            let opts = BuildOpts::body(p, body_size, width);
+                            let opts = BuildOpts::body(p, body_size, width, face);
                             append_job(job, markdown::build_job(inlines, &opts).job);
                         }
                     }
@@ -320,7 +320,7 @@ fn canvas_text_galley(ui: &Ui, text: &str, max_width: f32, p: &Palette, zoom: f3
         append_plain(
             &mut job,
             "Empty card — double-click to edit",
-            theme::body(body_size),
+            face.font(body_size, false),
             p.text_faint,
             Color32::TRANSPARENT,
         );
@@ -694,7 +694,7 @@ pub fn show_canvas(
         match node.kind.as_str() {
             "text" => {
                 let text = node.text.clone().unwrap_or_default();
-                let galley = canvas_text_galley(ui, &text, inner.width(), &p, tab.zoom);
+                let galley = canvas_text_galley(ui, &text, inner.width(), &p, tab.zoom, ctx.settings.editor.font);
                 clip_painter.galley(inner.min, galley, Color32::WHITE);
             }
             "file" => {

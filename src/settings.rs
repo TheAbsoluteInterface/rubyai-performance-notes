@@ -60,6 +60,7 @@ impl EditorMode {
 pub struct EditorSettings {
     pub mode: EditorMode,
     pub font_size: f32,
+    pub font: crate::theme::NoteFont,
     pub line_numbers: bool,
     pub auto_save_ms: u64,
     pub readable_line_length: bool,
@@ -74,6 +75,7 @@ impl Default for EditorSettings {
         Self {
             mode: EditorMode::Live,
             font_size: 15.0,
+            font: crate::theme::NoteFont::default(),
             line_numbers: true,
             auto_save_ms: 1500,
             readable_line_length: true,
@@ -402,6 +404,10 @@ impl Default for WindowSize {
 pub struct GlobalConfig {
     pub recent_vaults: Vec<PathBuf>,
     pub last_vault: Option<PathBuf>,
+    // Welcome screen preferences also seed newly created vaults.
+    pub appearance: AppearanceSettings,
+    pub note_font: crate::theme::NoteFont,
+    pub note_size: Option<f32>,
     pub window: Option<WindowSize>,
 }
 
@@ -478,5 +484,36 @@ mod tests {
         s.files.new_file_location = NewFileLocation::Folder;
         s.files.new_file_folder = "inbox/".into();
         assert_eq!(s.new_note_folder(None), PathBuf::from("inbox"));
+    }
+}
+
+#[cfg(test)]
+mod appearance_tests {
+    use super::*;
+    use crate::theme::NoteFont;
+
+    #[test]
+    fn legacy_vault_keeps_settings_and_gets_monocraft() {
+        let settings: Settings = serde_json::from_str(r#"{"appearance":{"theme":"crimson"},"editor":{"font_size":18.5}}"#).unwrap();
+        assert_eq!(settings.editor.font, NoteFont::Monocraft);
+        assert_eq!(settings.editor.font_size, 18.5);
+        assert_eq!(settings.appearance.theme, ThemeKind::Crimson);
+    }
+
+    #[test]
+    fn every_font_and_palette_survives_a_restart() {
+        let dir = tempfile::tempdir().unwrap();
+        let vault = Vault::open(dir.path()).unwrap();
+        let mut settings = Settings::default();
+        for theme in ThemeKind::ALL {
+            for font in NoteFont::ALL {
+                settings.editor.font = font;
+                settings.appearance.theme = theme;
+                settings.save(&vault).unwrap();
+                let loaded = Settings::load(&vault);
+                assert_eq!(loaded.editor.font, font);
+                assert_eq!(loaded.appearance.theme, theme);
+            }
+        }
     }
 }

@@ -72,6 +72,7 @@ struct JobKey {
     cursor_line: usize,
     palette_sig: u64,
     size_bits: u32,
+    font: theme::NoteFont,
     mode: u8,
     width_bits: u32,
     ppp_bits: u32,
@@ -542,6 +543,7 @@ fn show_editor(ui: &mut Ui, tab: &mut NoteTabState, ctx: &mut NoteCtx, mode: Edi
                             cursor_line,
                             palette_sig: palette_sig(&p),
                             size_bits: size.to_bits(),
+                            font: settings_editor.font,
                             mode: if matches!(mode, EditorMode::Source) { 0 } else { 1 },
                             width_bits: wrap.to_bits(),
                             ppp_bits: ui.ctx().pixels_per_point().to_bits(),
@@ -551,6 +553,7 @@ fn show_editor(ui: &mut Ui, tab: &mut NoteTabState, ctx: &mut NoteCtx, mode: Edi
                             let job = if matches!(mode, EditorMode::Source) {
                                 build_source_job(
                                     text,
+                                    settings_editor.font,
                                     size,
                                     &p,
                                     wrap,
@@ -769,6 +772,7 @@ fn heading_info(line: &str) -> Option<(usize, u8, &str)> {
 
 fn build_source_job(
     text: &str,
+    font: theme::NoteFont,
     size: f32,
     p: &Palette,
     width: f32,
@@ -778,7 +782,7 @@ fn build_source_job(
     let mut job = LayoutJob::default();
     job.wrap.max_width = width;
     job.break_on_newline = true;
-    let mut fmt = TextFormat::simple(theme::mono(size), p.text);
+    let mut fmt = TextFormat::simple(font.font(size, false), p.text);
     fmt.background = Color32::TRANSPARENT;
     job.append(text, 0.0, fmt);
     if !matches.is_empty() {
@@ -851,10 +855,10 @@ struct TextStyleSpec {
 }
 
 impl TextStyleSpec {
-    fn body(p: &Palette, size: f32, marker: Color32) -> Self {
+    fn body(face: theme::NoteFont, p: &Palette, size: f32, marker: Color32) -> Self {
         Self {
-            font: theme::body(size),
-            bold_font: theme::bold(size),
+            font: face.font(size, false),
+            bold_font: face.font(size, true),
             mono: theme::mono((size * 0.9).max(10.0)),
             mono_bold: theme::mono_bold((size * 0.9).max(10.0)),
             size,
@@ -1250,7 +1254,7 @@ fn build_live_job(
         let line = *raw_line;
         let is_cursor = idx == cursor_line;
         let marker_color = if is_cursor { p.text_dim } else { p.text_faint };
-        let base_style = TextStyleSpec::body(p, size, marker_color);
+        let base_style = TextStyleSpec::body(editor_settings.font, p, size, marker_color);
         let trimmed = line.trim_start();
         let mut line_font = base_style.font.clone();
 
@@ -1258,12 +1262,12 @@ fn build_live_job(
         if idx == 0 && line.trim() == "---" && !front_seen {
             in_frontmatter = true;
             front_seen = true;
-            push_marker(&mut job, line, &TextStyleSpec::body(p, size, p.text_faint));
+            push_marker(&mut job, line, &TextStyleSpec::body(editor_settings.font, p, size, p.text_faint));
             append_newline(&mut job, &base_style, line_font.clone(), idx + 1 < lines.len());
             continue;
         }
         if in_frontmatter {
-            let st = TextStyleSpec::body(p, size, p.text_faint);
+            let st = TextStyleSpec::body(editor_settings.font, p, size, p.text_faint);
             if line.trim() == "---" || line.trim() == "..." {
                 in_frontmatter = false;
             }
@@ -1286,7 +1290,7 @@ fn build_live_job(
                 .unwrap_or("")
                 .trim_matches(|c| c == '{' || c == '}' || c == '.')
                 .to_owned();
-            let st = TextStyleSpec::body(p, size, p.text_faint);
+            let st = TextStyleSpec::body(editor_settings.font, p, size, p.text_faint);
             let fmt = TextFormat::simple(theme::mono(size * 0.86), p.text_faint);
             job.append(line, 0.0, fmt);
             append_newline(&mut job, &st, theme::mono(size * 0.86), idx + 1 < lines.len());
@@ -1294,7 +1298,7 @@ fn build_live_job(
         }
         if in_code && fence_len >= 3 && fence_char.is_some() && trimmed[fence_len..].trim().is_empty() {
             in_code = false;
-            let st = TextStyleSpec::body(p, size, p.text_faint);
+            let st = TextStyleSpec::body(editor_settings.font, p, size, p.text_faint);
             let fmt = TextFormat::simple(theme::mono(size * 0.86), p.text_faint);
             job.append(line, 0.0, fmt);
             append_newline(&mut job, &st, theme::mono(size * 0.86), idx + 1 < lines.len());
@@ -1374,7 +1378,7 @@ fn build_live_job(
             }
             let fmt = TextFormat::simple(theme::bold(size), p.ember);
             job.append(&line[lead..prefix_end], 0.0, fmt);
-            let mut qstyle = TextStyleSpec::body(p, size, marker_color);
+            let mut qstyle = TextStyleSpec::body(editor_settings.font, p, size, marker_color);
             qstyle.color = p.text_dim;
             push_inline_styled(&mut job, &line[prefix_end..], &qstyle, p);
             append_newline(&mut job, &qstyle, line_font.clone(), idx + 1 < lines.len());
@@ -1421,7 +1425,6 @@ fn build_live_job(
             .collect();
         apply_match_overlays(&mut job, &byte_matches, current, p);
     }
-    let _ = &editor_settings.indent_size;
     job
 }
 
@@ -2197,7 +2200,7 @@ mod tests {
     #[test]
     fn source_job_preserves_text_and_highlights_matches() {
         let text = "fn main() { let x = 1; }\n// second line";
-        let mut job = build_source_job(text, 14.0, &EMBER, 900.0, &[(14, 15), (18, 19)], 1);
+        let mut job = build_source_job(text, theme::NoteFont::default(), 14.0, &EMBER, 900.0, &[(14, 15), (18, 19)], 1);
         assert_eq!(job.text, text);
         assert!(job.sections.len() >= 4);
         apply_match_overlays(&mut job, &[(14, 15)], 0, &EMBER);

@@ -395,6 +395,14 @@ pub struct RubyNotesApp {
     pub closing: bool,
 }
 
+fn apply_welcome_defaults(settings: &mut Settings, global: &GlobalConfig) {
+    settings.appearance = global.appearance.clone();
+    settings.editor.font = global.note_font;
+    if let Some(size) = global.note_size {
+        settings.editor.font_size = size;
+    }
+}
+
 pub fn window_icon() -> Option<egui::IconData> {
     let bytes = include_bytes!("../assets/epic_ruby_8x8.png");
     let img = image::load_from_memory(bytes).ok()?.to_rgba8();
@@ -479,6 +487,7 @@ impl RubyNotesApp {
             closing: false,
         };
 
+        apply_welcome_defaults(&mut app.settings, &app.global);
         let vault_path = options
             .vault
             .clone()
@@ -542,7 +551,11 @@ impl RubyNotesApp {
                 return false;
             }
         };
-        let settings = Settings::load(&vault);
+        let fresh = !vault.config_file(settings::CONFIG_FILE).exists();
+        let mut settings = Settings::load(&vault);
+        if fresh {
+            apply_welcome_defaults(&mut settings, &self.global);
+        }
         let workspace_path = vault.config_file(workspace::WORKSPACE_FILE);
         let workspace_existed = workspace_path.exists();
         let (workspace, ui) = Workspace::load_from_disk(&vault, &settings);
@@ -996,6 +1009,12 @@ impl RubyNotesApp {
         }
         if self.settings_dirty {
             self.settings_dirty = false;
+            if self.vault.is_none() {
+                self.global.appearance = self.settings.appearance.clone();
+                self.global.note_font = self.settings.editor.font;
+                self.global.note_size = Some(self.settings.editor.font_size);
+                settings::save_global(&self.global);
+            }
             self.apply_settings(ctx);
         }
 
@@ -2042,6 +2061,7 @@ impl RubyNotesApp {
                 self.watcher = None;
                 self.workspace = Workspace::new();
                 self.settings = Settings::default();
+                apply_welcome_defaults(&mut self.settings, &self.global);
                 self.bookmarks.clear();
                 self.named_workspaces.clear();
                 self.file_tree_state.clear();
