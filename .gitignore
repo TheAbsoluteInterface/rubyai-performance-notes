@@ -1,0 +1,10 @@
+/target
+example-vault/.ruby-notes
+example-vault/exports
+example-vault/ruby-export
+*.tmp
+
+# Local app state and secrets
+.ruby-notes/
+.env
+.env.*

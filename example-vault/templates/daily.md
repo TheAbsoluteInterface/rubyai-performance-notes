@@ -1,0 +1,11 @@
+# {{title}}
+
+## Notes
+
+- 
+
+## Tasks
+
+- [ ] 
+
+#journal

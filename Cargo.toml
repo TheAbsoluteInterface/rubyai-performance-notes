@@ -1,0 +1,42 @@
+[package]
+name = "ruby-notes"
+version = "0.1.0"
+edition = "2024"
+description = "Ruby Notes — an Obsidian-class local Markdown vault, 100% Rust, with a dithered ember pixel-art look."
+license = "MIT"
+default-run = "ruby-notes"
+
+[lib]
+name = "ruby_notes"
+path = "src/lib.rs"
+
+[[bin]]
+name = "ruby-notes"
+path = "src/main.rs"
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+directories = "6.0"
+egui = "0.38"
+eframe = { version = "0.38", default-features = false, features = ["clipboard", "default_fonts", "glow", "wayland", "x11"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "bmp"] }
+notify = "9.0"
+open = "5.4"
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+walkdir = "2.5"
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+strip = true
+lto = "thin"
+codegen-units = 1
+
+[dev-dependencies]
+tempfile = "3"

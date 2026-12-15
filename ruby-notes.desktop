@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=Ruby Notes
+GenericName=Markdown Notebook
+Comment=Write and connect your local Markdown notes
+Exec=ruby-notes gui %f
+Icon=ruby-notes
+Terminal=false
+Categories=Utility;TextEditor;
+MimeType=text/markdown;
+StartupWMClass=ruby-notes
+Keywords=notes;markdown;vault;obsidian;wiki;graph;canvas;RubyAI;Performance;
+Actions=Welcome;
+
+[Desktop Action Welcome]
+Name=Choose a notes folder
+Exec=ruby-notes gui --view welcome

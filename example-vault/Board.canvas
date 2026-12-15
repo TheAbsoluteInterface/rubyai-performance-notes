@@ -1,0 +1,96 @@
+{
+  "nodes": [
+    {
+      "id": "g1",
+      "type": "group",
+      "x": -80,
+      "y": -140,
+      "width": 760,
+      "height": 520,
+      "label": "Ember roadmap",
+      "color": "2"
+    },
+    {
+      "id": "n1",
+      "type": "text",
+      "x": 0,
+      "y": -80,
+      "width": 300,
+      "height": 150,
+      "color": "3",
+      "text": "# Rust Engine\n\n**100% Rust** vault engine: parse, index, search, serve MCP.\n\n- [x] parser\n- [ ] canvas polish"
+    },
+    {
+      "id": "n2",
+      "type": "file",
+      "x": 380,
+      "y": -80,
+      "width": 260,
+      "height": 190,
+      "file": "Projects/Ember Theme.md",
+      "color": "1"
+    },
+    {
+      "id": "n3",
+      "type": "text",
+      "x": 0,
+      "y": 130,
+      "width": 300,
+      "height": 120,
+      "text": "## Agents live\n\n`ruby-notes-mcp` edits the same vault; the desktop app syncs from disk in under a second."
+    },
+    {
+      "id": "n4",
+      "type": "link",
+      "x": 380,
+      "y": 160,
+      "width": 260,
+      "height": 90,
+      "url": "https://github.com/sai2fast/zword"
+    },
+    {
+      "id": "n5",
+      "type": "text",
+      "x": 700,
+      "y": -80,
+      "width": 280,
+      "height": 140,
+      "text": "## Launch\n\nShip the ember pixel edition with dithering and 60+ icons."
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "fromNode": "n1",
+      "fromSide": "right",
+      "toNode": "n2",
+      "toSide": "left",
+      "label": "themes"
+    },
+    {
+      "id": "e2",
+      "fromNode": "n1",
+      "fromSide": "bottom",
+      "toNode": "n3",
+      "toSide": "top",
+      "label": "syncs"
+    },
+    {
+      "id": "e3",
+      "fromNode": "n2",
+      "fromSide": "right",
+      "toNode": "n5",
+      "toSide": "left",
+      "color": "3",
+      "label": "ships"
+    },
+    {
+      "id": "e4",
+      "fromNode": "n3",
+      "fromSide": "right",
+      "toNode": "n4",
+      "toSide": "left",
+      "label": "architecture"
+    }
+  ]
+}
